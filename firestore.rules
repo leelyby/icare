@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function membershipDoc(familyId) {
+      return get(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid));
+    }
+
+    function isFamilyMember(familyId) {
+      return signedIn() && membershipDoc(familyId).exists();
+    }
+
+    function familyRole(familyId) {
+      return isFamilyMember(familyId) ? membershipDoc(familyId).data.role : null;
+    }
+
+    function canViewFamily(familyId) {
+      return isFamilyMember(familyId);
+    }
+
+    function canEditFamily(familyId) {
+      return signedIn() && (
+        familyRole(familyId) == 'owner' ||
+        familyRole(familyId) == 'editor'
+      );
+    }
+
+    function isFamilyOwner(familyId) {
+      return signedIn() && familyRole(familyId) == 'owner';
+    }
+
+    match /users/{userId} {
+      allow read, create, update: if isSelf(userId);
+      allow delete: if false;
+    }
+
+    match /families/{familyId} {
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if canViewFamily(familyId);
+      allow update: if isFamilyOwner(familyId);
+      allow delete: if false;
+    }
+
+    match /families/{familyId}/members/{memberId} {
+      allow read: if canViewFamily(familyId);
+
+      allow create: if signedIn() && (
+        memberId == request.auth.uid ||
+        isFamilyOwner(familyId)
+      );
+
+      allow update: if signedIn() && (
+        isFamilyOwner(familyId) ||
+        memberId == request.auth.uid
+      );
+
+      allow delete: if isFamilyOwner(familyId);
+    }
+
+    match /families/{familyId}/children/{childId} {
+      allow read: if canViewFamily(familyId);
+      allow create, update, delete: if canEditFamily(familyId);
+    }
+  }
+}

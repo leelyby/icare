@@ -1,0 +1,30 @@
+{
+  "short_name": "아이 건강수첩",
+  "name": "우리아이 건강수첩",
+  "description": "성장기록, 예방접종, 검진, 증상기록을 가족과 함께 보는 육아 건강수첩",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#7A9E9F",
+  "background_color": "#F8F9FB"
+}
